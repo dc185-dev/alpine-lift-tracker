@@ -1,0 +1,231 @@
+# Phase 1 & Phase 2 Registry (Section 3A Normalized Two-Level Hierarchy)
+# Scoped intentionally to Intermaps reference resorts (Arlberg, Davos) and
+# verified French Alpine open-piste destinations—not all 68 resorts yet.
+
+destinations:
+  - destination_id: ski_arlberg
+    name: Ski Arlberg
+    country: AT
+    region: Tyrol / Vorarlberg
+    total_piste_km_claimed: 300.0
+    base_elev_m: 1304
+    top_elev_m: 2811
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: davos_klosters
+    name: Davos Klosters
+    country: CH
+    region: Graubünden
+    total_piste_km_claimed: 300.0
+    base_elev_m: 1124
+    top_elev_m: 2844
+    pass_type: valley_pass
+    airport_hub: Zurich
+
+  - destination_id: les_3_vallees
+    name: Les 3 Vallées
+    country: FR
+    region: Savoie
+    total_piste_km_claimed: 600.0
+    base_elev_m: 1300
+    top_elev_m: 3230
+    pass_type: linked
+    airport_hub: Geneva
+
+  - destination_id: paradiski
+    name: Paradiski
+    country: FR
+    region: Savoie
+    total_piste_km_claimed: 425.0
+    base_elev_m: 1200
+    top_elev_m: 3250
+    pass_type: linked
+    airport_hub: Geneva
+
+  - destination_id: tignes_val_disere
+    name: Tignes - Val d'Isère
+    country: FR
+    region: Savoie
+    total_piste_km_claimed: 300.0
+    base_elev_m: 1550
+    top_elev_m: 3456
+    pass_type: linked
+    airport_hub: Geneva
+
+  - destination_id: chamonix
+    name: Chamonix Mont-Blanc
+    country: FR
+    region: Haute-Savoie
+    total_piste_km_claimed: 155.0
+    base_elev_m: 1035
+    top_elev_m: 3842
+    pass_type: valley_pass
+    airport_hub: Geneva
+
+  - destination_id: grand_massif
+    name: Le Grand Massif
+    country: FR
+    region: Haute-Savoie
+    total_piste_km_claimed: 265.0
+    base_elev_m: 700
+    top_elev_m: 2500
+    pass_type: linked
+    airport_hub: Geneva
+
+  - destination_id: espace_diamant
+    name: Espace Diamant
+    country: FR
+    region: Savoie / Haute-Savoie
+    total_piste_km_claimed: 192.0
+    base_elev_m: 1000
+    top_elev_m: 2070
+    pass_type: linked
+    airport_hub: Geneva
+
+  - destination_id: les_sybelles
+    name: Les Sybelles
+    country: FR
+    region: Savoie
+    total_piste_km_claimed: 310.0
+    base_elev_m: 1100
+    top_elev_m: 2620
+    pass_type: linked
+    airport_hub: Lyon
+
+  - destination_id: portes_du_soleil
+    name: Portes du Soleil (FR)
+    country: FR
+    region: Haute-Savoie
+    total_piste_km_claimed: 600.0
+    base_elev_m: 1000
+    top_elev_m: 2466
+    pass_type: linked
+    airport_hub: Geneva
+
+sectors:
+  # --- Tier C: Intermaps Reference Resorts (Phase 2) ---
+  - sector_id: ski_arlberg
+    destination_id: ski_arlberg
+    sector_name: Ski Arlberg
+    provider: intermaps
+    endpoint_slug_or_url: skiarlberg
+    skiresort_com_slug: ski-arlberg
+    liftradar_id: at/ski-arlberg
+    priority_tier: core
+
+  - sector_id: davos_klosters
+    destination_id: davos_klosters
+    sector_name: Davos Klosters (Swiss channel)
+    provider: intermaps
+    endpoint_slug_or_url: davos/swiss
+    skiresort_com_slug: davos-klosters
+    liftradar_id: ch/parsenn
+    priority_tier: core
+
+  # --- Tier B: open-piste French Alpine Core Sectors (Phase 1) ---
+  - sector_id: val_thorens
+    destination_id: les_3_vallees
+    sector_name: Val Thorens
+    provider: open_piste
+    endpoint_slug_or_url: val-thorens
+    liftradar_id: fr/val-thorens
+    priority_tier: core
+
+  - sector_id: les_menuires
+    destination_id: les_3_vallees
+    sector_name: Les Menuires
+    provider: open_piste
+    endpoint_slug_or_url: les-menuires
+    priority_tier: core
+
+  - sector_id: courchevel
+    destination_id: les_3_vallees
+    sector_name: Courchevel
+    provider: open_piste
+    endpoint_slug_or_url: courchevel
+    priority_tier: core
+
+  - sector_id: meribel_alpina
+    destination_id: les_3_vallees
+    sector_name: Méribel-Alpina
+    provider: open_piste
+    endpoint_slug_or_url: meribel-alpina
+    priority_tier: core
+
+  - sector_id: meribel_mottaret
+    destination_id: les_3_vallees
+    sector_name: Méribel-Mottaret
+    provider: open_piste
+    endpoint_slug_or_url: meribel-mottaret
+    priority_tier: core
+
+  - sector_id: la_plagne
+    destination_id: paradiski
+    sector_name: La Plagne
+    provider: open_piste
+    endpoint_slug_or_url: la-plagne
+    priority_tier: core
+
+  - sector_id: les_arcs
+    destination_id: paradiski
+    sector_name: Les Arcs
+    provider: open_piste
+    endpoint_slug_or_url: les-arcs
+    priority_tier: core
+
+  - sector_id: tignes
+    destination_id: tignes_val_disere
+    sector_name: Tignes
+    provider: open_piste
+    endpoint_slug_or_url: tignes
+    liftradar_id: fr/tignes
+    priority_tier: core
+
+  - sector_id: val_disere
+    destination_id: tignes_val_disere
+    sector_name: Val d'Isère
+    provider: open_piste
+    endpoint_slug_or_url: val-d-isere
+    priority_tier: core
+
+  - sector_id: chamonix
+    destination_id: chamonix
+    sector_name: Chamonix
+    provider: open_piste
+    endpoint_slug_or_url: chamonix
+    liftradar_id: fr/chamonix
+    priority_tier: core
+
+  - sector_id: grand_massif
+    destination_id: grand_massif
+    sector_name: Grand Massif
+    provider: open_piste
+    endpoint_slug_or_url: grand-massif
+    priority_tier: core
+
+  - sector_id: espace_diamant
+    destination_id: espace_diamant
+    sector_name: Espace Diamant
+    provider: open_piste
+    endpoint_slug_or_url: espace-diamant
+    priority_tier: core
+
+  - sector_id: sybelles
+    destination_id: les_sybelles
+    sector_name: Sybelles
+    provider: open_piste
+    endpoint_slug_or_url: sybelles
+    priority_tier: core
+
+  - sector_id: pds_fr
+    destination_id: portes_du_soleil
+    sector_name: Les Portes du Soleil
+    provider: open_piste
+    endpoint_slug_or_url: pds
+    priority_tier: core
+
+entity_tags:
+  "ski_arlberg:L_41491":
+    name: Auenfeldjet
+    is_connector: true

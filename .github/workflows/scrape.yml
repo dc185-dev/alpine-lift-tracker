@@ -1,0 +1,76 @@
+name: Scrape Alpine Lift & Piste Status
+
+on:
+  schedule:
+    # Off-peak UTC minutes during ski season (Nov-Apr) matching ~10:07, 12:37, 15:07 CET
+    - cron: "7 9 * 1-4,11-12 *"
+    - cron: "37 11 * 1-4,11-12 *"
+    - cron: "7 14 * 1-4,11-12 *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Poll slot override"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - morning_1000
+          - midday_1230
+          - afternoon_1500
+          - manual
+      include_tier_b:
+        description: "Include Tier B feeds (open-piste & LiftRadar)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scrape-data
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Run ingestion pipeline
+        env:
+          SLOT: ${{ inputs.slot || 'auto' }}
+          INCLUDE_TIER_B: ${{ inputs.include_tier_b != false && 'true' || 'false' }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "$INCLUDE_TIER_B" = "false" ]; then
+            EXTRA_ARGS="--skip-tier-b"
+          fi
+          alpine-lift-tracker run --slot "$SLOT" $EXTRA_ARGS --summary-file "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push new immutable Parquet files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new Parquet files to commit."
+            exit 0
+          fi
+          git commit -m "chore(data): ingest alpine snapshot ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git pull --rebase origin main
+          git push origin main
