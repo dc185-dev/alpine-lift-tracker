@@ -22,10 +22,17 @@ def compute_season(local_date: date) -> str:
 
 
 def infer_poll_slot(local_dt: datetime) -> str:
-    """Infer poll slot from Europe/Zurich local time."""
+    """Infer poll slot from Europe/Zurich local time.
+
+    Returns ``"manual"`` outside operating ski hours (08:30–16:15 CET/CEST) so
+    off-hours runs never pollute daytime reliability slots regardless of whether
+    a resort freezes its status overnight (e.g. Arlberg) or flips closed (e.g. Obergurgl).
+    """
     if local_dt.tzinfo is not None:
         local_dt = local_dt.astimezone(TZ_ALPINE)
     minutes = local_dt.hour * 60 + local_dt.minute
+    if minutes < 8 * 60 + 30 or minutes > 16 * 60 + 15:
+        return "manual"
     if minutes < 11 * 60 + 30:
         return "morning_1000"
     if minutes < 14 * 60:

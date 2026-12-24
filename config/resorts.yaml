@@ -576,8 +576,8 @@ sectors:
   - sector_id: skiwelt
     destination_id: skiwelt
     sector_name: SkiWelt Wilder Kaiser - Brixental
-    provider: intermaps
-    endpoint_slug_or_url: skiwelt
+    provider: custom
+    endpoint_slug_or_url: https://www.skiwelt.at/webapi/micadoweb
     liftradar_id: at/skiwelt
     priority_tier: core
 
@@ -663,9 +663,9 @@ sectors:
 
   - sector_id: hintertux
     destination_id: hintertux
-    sector_name: Hintertux Glacier (Tux-Finkenberg)
+    sector_name: Hintertux Glacier
     provider: intermaps
-    endpoint_slug_or_url: tux_finkenberg
+    endpoint_slug_or_url: https://zillertal.intermaps.com/hintertuxer_gletscher/data?lang=en
     liftradar_id: at/hintertux
     priority_tier: core
 
@@ -689,8 +689,8 @@ sectors:
   - sector_id: arosa_lenzerheide
     destination_id: arosa_lenzerheide
     sector_name: Arosa Lenzerheide
-    provider: intermaps
-    endpoint_slug_or_url: arosa_lenzerheide
+    provider: infosnow
+    endpoint_slug_or_url: https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57%2C67
     liftradar_id: ch/lenzerheide
     priority_tier: core
 

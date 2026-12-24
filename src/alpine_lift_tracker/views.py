@@ -34,12 +34,11 @@ def register_views(con: duckdb.DuckDBPyConnection, data_dir: Path) -> list[str]:
             SELECT
                 entity_id,
                 EXTRACT(week FROM local_date) AS iso_week,
-                COUNT(*) FILTER (
-                    WHERE normalized_status = 'open'
-                      AND poll_slot IN ('morning_1000', 'midday_1230')
-                ) * 1.0 / NULLIF(COUNT(*), 0) AS open_probability,
+                COUNT(*) FILTER (WHERE normalized_status = 'open') * 1.0
+                    / NULLIF(COUNT(*), 0) AS open_probability,
                 COUNT(*) AS observations
             FROM daily_status_snapshots
+            WHERE poll_slot IN ('morning_1000', 'midday_1230')
             GROUP BY entity_id, iso_week;
             """
         )
