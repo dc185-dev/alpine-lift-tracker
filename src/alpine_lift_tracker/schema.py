@@ -124,12 +124,19 @@ WEATHER_HOURLY_SCHEMA: dict[str, pl.DataType] = {
     "elevation_m": pl.Int32,
     "model": pl.String,
     "temp_c": pl.Float64,
+    "rel_humidity_pct": pl.Int32,
     "wind_speed_kmh": pl.Float64,
     "wind_gust_kmh": pl.Float64,
     "wind_dir_deg": pl.Int32,
     "freezing_level_m": pl.Int32,
     "snowfall_cm": pl.Float64,
+    "rain_mm": pl.Float64,
     "precipitation_mm": pl.Float64,
+    "snow_depth_m": pl.Float64,
+    "weather_code": pl.Int16,
+    "cloud_cover_pct": pl.Int32,
+    "visibility_m": pl.Float64,
+    "shortwave_rad_wm2": pl.Float64,
 }
 
 

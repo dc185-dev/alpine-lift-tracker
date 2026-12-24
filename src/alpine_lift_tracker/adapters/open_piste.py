@@ -17,11 +17,16 @@ import polars as pl
 from alpine_lift_tracker.http_client import PoliteHttpClient
 from alpine_lift_tracker.registry import Registry
 from alpine_lift_tracker.schema import (
+    DAILY_RESORT_METRICS_SCHEMA,
     DAILY_STATUS_SNAPSHOTS_SCHEMA,
     ENTITIES_SCHEMA,
     build_dataframe,
 )
-from alpine_lift_tracker.storage import snapshot_path, write_immutable_parquet
+from alpine_lift_tracker.storage import (
+    open_piste_metrics_path,
+    snapshot_path,
+    write_immutable_parquet,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,9 +70,11 @@ _LIFT_TYPE_MAP: dict[str, str] = {
 class OpenPisteSyncResult:
     export_date: str | None = None
     snapshot_file: Path | None = None
+    metrics_file: Path | None = None
     skipped_existing: bool = False
     lifts_rows: int = 0
     pistes_rows: int = 0
+    metrics_rows: int = 0
     resorts_matched: int = 0
     entities_df: pl.DataFrame | None = None
     error: str | None = None
@@ -292,6 +299,62 @@ def normalize_open_piste_tables(
     )
 
 
+def normalize_open_piste_weather(
+    weather_df: pl.DataFrame,
+    *,
+    slug_to_sector_id: dict[str, str],
+    export_date: date,
+) -> pl.DataFrame:
+    """Normalize open-piste daily weather.parquet into DAILY_RESORT_METRICS_SCHEMA."""
+    if weather_df.is_empty():
+        return build_dataframe([], DAILY_RESORT_METRICS_SCHEMA)
+
+    slug_col = "resort_slug" if "resort_slug" in weather_df.columns else "slug"
+    filtered = weather_df.filter(pl.col(slug_col).is_in(set(slug_to_sector_id.keys())))
+    if filtered.is_empty():
+        return build_dataframe([], DAILY_RESORT_METRICS_SCHEMA)
+
+    if "scraped_at" in filtered.columns:
+        filtered = filtered.sort("scraped_at")
+    latest = filtered.group_by(slug_col, maintain_order=True).last()
+
+    rows: list[dict[str, Any]] = []
+    for row in latest.iter_rows(named=True):
+        slug = str(row[slug_col])
+        fresh = row.get("summit_fresh_snow_cm")
+        if fresh is None:
+            fresh = row.get("base_fresh_snow_cm")
+        temp_top = row.get("summit_temp_afternoon_c")
+        if temp_top is None:
+            temp_top = row.get("summit_temp_morning_c")
+        wind_val = row.get("wind_speed_kmh")
+
+        rows.append(
+            {
+                "local_date": export_date,
+                "sector_id": slug_to_sector_id[slug],
+                "lifts_open": row.get("lifts_open"),
+                "lifts_total": row.get("lifts_total"),
+                "pistes_open_km": None,
+                "pistes_total_km": None,
+                "valley_runs_open": None,
+                "valley_runs_total": None,
+                "valley_run_status": None,
+                "snow_base_cm": row.get("base_snow_depth_cm"),
+                "snow_mountain_cm": row.get("summit_snow_depth_cm"),
+                "fresh_snow_24h_cm": fresh,
+                "avalanche_level": row.get("avalanche_risk"),
+                "ridge_wind_max_kmh": float(wind_val) if wind_val is not None else None,
+                "ridge_gust_max_kmh": None,
+                "wind_dir_deg": None,
+                "temp_top_c": float(temp_top) if temp_top is not None else None,
+                "freezing_level_m": None,
+            }
+        )
+
+    return build_dataframe(rows, DAILY_RESORT_METRICS_SCHEMA).sort("sector_id")
+
+
 def sync_open_piste(
     client: PoliteHttpClient,
     registry: Registry,
@@ -326,6 +389,34 @@ def sync_open_piste(
 
         export_date = date.fromisoformat(export_date_str)
         out_path = snapshot_path(data_dir, export_date, "open_piste")
+        metrics_target = open_piste_metrics_path(data_dir, export_date)
+
+        # Always ensure normalized weather/snow/avalanche metrics exist immutably.
+        metrics_file: Path | None = None
+        metrics_rows = 0
+        if metrics_target.exists():
+            metrics_file = metrics_target
+            metrics_rows = pl.read_parquet(metrics_target).height
+        else:
+            try:
+                weather_file = _download_table_cached(
+                    client, export_date_str, "weather", cache_dir
+                )
+                weather_df = pl.read_parquet(weather_file)
+                metrics_df = normalize_open_piste_weather(
+                    weather_df,
+                    slug_to_sector_id=slug_to_sector_id,
+                    export_date=export_date,
+                )
+                if not metrics_df.is_empty():
+                    metrics_file = write_immutable_parquet(
+                        metrics_df,
+                        metrics_target,
+                        allow_collision_suffix=False,
+                    )
+                    metrics_rows = metrics_df.height
+            except Exception as exc:  # noqa: BLE001 — don't block lift/piste snapshot
+                logger.warning("open-piste weather metrics skipped for %s: %s", export_date_str, exc)
 
         # Never duplicate or overwrite an already-ingested open-piste export date.
         if out_path.exists():
@@ -336,20 +427,21 @@ def sync_open_piste(
             return OpenPisteSyncResult(
                 export_date=export_date_str,
                 snapshot_file=out_path,
+                metrics_file=metrics_file,
                 skipped_existing=True,
                 lifts_rows=lifts_rows,
                 pistes_rows=pistes_rows,
+                metrics_rows=metrics_rows,
                 resorts_matched=resorts_matched,
             )
 
         lifts_file = _download_table_cached(client, export_date_str, "lifts", cache_dir)
         pistes_file = _download_table_cached(client, export_date_str, "pistes", cache_dir)
-        # Also cache weather & resorts locally (gitignored) for future Phase 4 enrichment.
-        for extra in ("weather", "resorts"):
-            try:
-                _download_table_cached(client, export_date_str, extra, cache_dir)
-            except Exception as exc:  # noqa: BLE001
-                logger.warning("Optional open-piste table %s skipped: %s", extra, exc)
+        # Also cache resorts locally (gitignored) for future metadata enrichment.
+        try:
+            _download_table_cached(client, export_date_str, "resorts", cache_dir)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Optional open-piste table resorts skipped: %s", exc)
 
         lifts_df = pl.read_parquet(lifts_file)
         pistes_df = pl.read_parquet(pistes_file)
@@ -373,9 +465,11 @@ def sync_open_piste(
         return OpenPisteSyncResult(
             export_date=export_date_str,
             snapshot_file=written_path,
+            metrics_file=metrics_file,
             skipped_existing=False,
             lifts_rows=lifts_count,
             pistes_rows=pistes_count,
+            metrics_rows=metrics_rows,
             resorts_matched=resorts_matched,
             entities_df=entities_df,
         )

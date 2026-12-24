@@ -73,13 +73,18 @@ def register_views(con: duckdb.DuckDBPyConnection, data_dir: Path) -> list[str]:
         )
         registered.append("wind_hold_rate")
 
-    metrics_base = data_dir / "liftradar" / "metrics"
-    if metrics_base.exists() and _has_glob_matches(metrics_base, "*/*/*.parquet"):
-        metrics_glob = (metrics_base / "*" / "*" / "*.parquet").as_posix()
+    metrics_globs: list[str] = []
+    for sub in ("liftradar", "open_piste"):
+        base = data_dir / sub / "metrics"
+        if base.exists() and _has_glob_matches(base, "*/*/*.parquet"):
+            metrics_globs.append(f"'{(base / '*' / '*' / '*.parquet').as_posix()}'")
+
+    if metrics_globs:
+        globs_sql = ", ".join(metrics_globs)
         con.execute(
             f"""
             CREATE OR REPLACE VIEW daily_resort_metrics AS
-            SELECT * FROM read_parquet('{metrics_glob}', union_by_name=true);
+            SELECT * FROM read_parquet([{globs_sql}], union_by_name=true);
             """
         )
         registered.append("daily_resort_metrics")
@@ -101,10 +106,25 @@ def register_views(con: duckdb.DuckDBPyConnection, data_dir: Path) -> list[str]:
     weather_base = data_dir / "weather" / "hourly"
     if weather_base.exists() and _has_glob_matches(weather_base, "*/*/*.parquet"):
         weather_glob = (weather_base / "*" / "*" / "*.parquet").as_posix()
+        # Prefer richer rows (non-null weather_code / visibility_m) when suffixed
+        # immutable backfills coexist with an earlier minimal file.
         con.execute(
             f"""
             CREATE OR REPLACE VIEW weather_hourly AS
-            SELECT * FROM read_parquet('{weather_glob}', union_by_name=true);
+            SELECT * EXCLUDE (_rn)
+            FROM (
+                SELECT
+                    *,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY local_date, local_time, destination_id
+                        ORDER BY
+                            (CASE WHEN weather_code IS NOT NULL THEN 1 ELSE 0 END) DESC,
+                            (CASE WHEN visibility_m IS NOT NULL THEN 1 ELSE 0 END) DESC,
+                            filename DESC
+                    ) AS _rn
+                FROM read_parquet('{weather_glob}', union_by_name=true, filename=true)
+            )
+            WHERE _rn = 1;
             """
         )
         registered.append("weather_hourly")
@@ -133,7 +153,21 @@ def register_views(con: duckdb.DuckDBPyConnection, data_dir: Path) -> list[str]:
                 MAX(freezing_level_m) FILTER (
                     WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
                 ) AS freezing_level_max_m,
-                ROUND(SUM(COALESCE(snowfall_cm, 0.0)), 2) AS snowfall_24h_cm
+                ROUND(SUM(COALESCE(snowfall_cm, 0.0)), 2) AS snowfall_24h_cm,
+                ROUND(SUM(COALESCE(rain_mm, 0.0)), 2) AS rain_24h_mm,
+                MAX(snow_depth_m) AS snow_depth_max_m,
+                MIN(visibility_m) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS visibility_min_m,
+                ROUND(AVG(cloud_cover_pct) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ), 1) AS cloud_cover_avg_pct,
+                MAX(shortwave_rad_wm2) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS shortwave_rad_max_wm2,
+                ROUND(AVG(rel_humidity_pct) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ), 1) AS rel_humidity_avg_pct
             FROM weather_hourly
             GROUP BY local_date, destination_id;
             """

@@ -7,6 +7,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+import duckdb
 import httpx
 import polars as pl
 
@@ -15,6 +16,7 @@ from alpine_lift_tracker.adapters.open_piste import sync_open_piste
 from alpine_lift_tracker.http_client import PoliteHttpClient
 from alpine_lift_tracker.registry import Destination, Registry, Sector
 from alpine_lift_tracker.schema import validate_snapshots_df
+from alpine_lift_tracker.views import register_views
 
 
 def _parquet_bytes(df: pl.DataFrame) -> bytes:
@@ -50,8 +52,25 @@ def test_sync_open_piste_normalizes_and_is_idempotent(tmp_path: Path) -> None:
             "closing_time": ["16:30", "16:30"],
         }
     )
+    weather = pl.DataFrame(
+        {
+            "resort_slug": ["val-thorens", "val-thorens"],
+            "scraped_at": ["2026-12-22T05:00:00Z", "2026-12-22T14:00:00Z"],
+            "base_snow_depth_cm": [95, 100],
+            "summit_snow_depth_cm": [165, 170],
+            "base_fresh_snow_cm": [5, 10],
+            "summit_fresh_snow_cm": [8, 15],
+            "avalanche_risk": [3, 3],
+            "wind_speed_kmh": [18, 25],
+            "summit_temp_morning_c": [-6.0, -6.0],
+            "summit_temp_afternoon_c": [-4.0, -3.5],
+            "lifts_open": [27, 29],
+            "lifts_total": [29, 29],
+        }
+    )
     lifts_bytes = _parquet_bytes(lifts)
     pistes_bytes = _parquet_bytes(pistes)
+    weather_bytes = _parquet_bytes(weather)
 
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
@@ -63,7 +82,9 @@ def test_sync_open_piste_normalizes_and_is_idempotent(tmp_path: Path) -> None:
             return httpx.Response(200, content=lifts_bytes)
         if url.endswith("/pistes.parquet"):
             return httpx.Response(200, content=pistes_bytes)
-        if url.endswith(("/weather.parquet", "/resorts.parquet")):
+        if url.endswith("/weather.parquet"):
+            return httpx.Response(200, content=weather_bytes)
+        if url.endswith("/resorts.parquet"):
             return httpx.Response(404)
         return httpx.Response(404)
 
@@ -95,6 +116,25 @@ def test_sync_open_piste_normalizes_and_is_idempotent(tmp_path: Path) -> None:
         assert res1.lifts_rows == 1
         assert res1.pistes_rows == 1  # cross_country filtered out
         assert res1.snapshot_file is not None
+        assert res1.metrics_file is not None
+        assert res1.metrics_rows == 1
+        mdf = pl.read_parquet(res1.metrics_file)
+        mrow = mdf.row(0, named=True)
+        assert mrow["snow_base_cm"] == 100
+        assert mrow["snow_mountain_cm"] == 170
+        assert mrow["fresh_snow_24h_cm"] == 15
+        assert mrow["avalanche_level"] == 3
+        assert mrow["lifts_open"] == 29
+
+        con = duckdb.connect(":memory:")
+        try:
+            views = register_views(con, data_dir)
+            assert "daily_resort_metrics" in views
+            n = con.execute("SELECT COUNT(*) FROM daily_resort_metrics").fetchone()[0]
+            assert n == 1
+        finally:
+            con.close()
+
         df = pl.read_parquet(res1.snapshot_file)
         validate_snapshots_df(df)
         rows = {r["entity_type"]: r for r in df.iter_rows(named=True)}

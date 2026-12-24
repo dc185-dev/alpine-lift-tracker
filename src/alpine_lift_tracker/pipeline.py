@@ -129,7 +129,7 @@ def _format_verification_table(
             path_str = f"`{op.snapshot_file.as_posix()}`" if op.snapshot_file else "—"
             lines.append(
                 f"| `open-piste` | {state} | date=`{op.export_date}`, resorts={op.resorts_matched}, "
-                f"lifts={op.lifts_rows}, pistes={op.pistes_rows} | {path_str} |"
+                f"lifts={op.lifts_rows}, pistes={op.pistes_rows}, metrics={op.metrics_rows} | {path_str} |"
             )
     else:
         lines.append("| `open-piste` | SKIPPED | disabled | — |")

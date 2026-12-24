@@ -66,6 +66,20 @@ def weather_hourly_path(data_dir: Path, local_date: date) -> Path:
     return data_dir / "weather" / "hourly" / season / month / f"{local_date.isoformat()}.parquet"
 
 
+def open_piste_metrics_path(data_dir: Path, local_date: date) -> Path:
+    """Return canonical immutable open-piste daily resort metrics path."""
+    season = compute_season(local_date)
+    month = f"{local_date.month:02d}"
+    return (
+        data_dir
+        / "open_piste"
+        / "metrics"
+        / season
+        / month
+        / f"{local_date.isoformat()}_open_piste.parquet"
+    )
+
+
 def _resolve_non_existing_path(
     target: Path,
     *,

@@ -25,12 +25,14 @@ FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 
 FORECAST_HOURLY_VARS = (
-    "temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,"
-    "freezing_level_height,snowfall,precipitation"
+    "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,"
+    "freezing_level_height,snowfall,rain,precipitation,snow_depth,"
+    "weather_code,cloud_cover,visibility,shortwave_radiation"
 )
 ARCHIVE_HOURLY_VARS = (
-    "temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,"
-    "snowfall,precipitation"
+    "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,"
+    "snowfall,rain,precipitation,snow_depth,"
+    "weather_code,cloud_cover,shortwave_radiation"
 )
 
 
@@ -96,12 +98,19 @@ def parse_open_meteo_response(
         return list(vals) + [None] * max(0, n - len(vals))
 
     temps = _col("temperature_2m")
+    humidities = _col("relative_humidity_2m")
     winds = _col("wind_speed_10m")
     gusts = _col("wind_gusts_10m")
     dirs = _col("wind_direction_10m")
     fls = _col("freezing_level_height")
     snows = _col("snowfall")
+    rains = _col("rain")
     precips = _col("precipitation")
+    snow_depths = _col("snow_depth")
+    wcodes = _col("weather_code")
+    clouds = _col("cloud_cover")
+    visibilities = _col("visibility")
+    radiations = _col("shortwave_radiation")
 
     elev = _safe_int(payload.get("elevation"))
     if elev is None:
@@ -123,12 +132,19 @@ def parse_open_meteo_response(
                 "elevation_m": elev,
                 "model": model,
                 "temp_c": _safe_float(temps[i]),
+                "rel_humidity_pct": _safe_int(humidities[i]),
                 "wind_speed_kmh": _safe_float(winds[i]),
                 "wind_gust_kmh": _safe_float(gusts[i]),
                 "wind_dir_deg": _safe_int(dirs[i]),
                 "freezing_level_m": _safe_int(fls[i]),
                 "snowfall_cm": _safe_float(snows[i]),
+                "rain_mm": _safe_float(rains[i]),
                 "precipitation_mm": _safe_float(precips[i]),
+                "snow_depth_m": _safe_float(snow_depths[i]),
+                "weather_code": _safe_int(wcodes[i]),
+                "cloud_cover_pct": _safe_int(clouds[i]),
+                "visibility_m": _safe_float(visibilities[i]),
+                "shortwave_rad_wm2": _safe_float(radiations[i]),
             }
         )
     return rows
