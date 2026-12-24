@@ -42,6 +42,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Skip Tier B (open-piste & LiftRadar) ingestion.",
     )
     run_p.add_argument(
+        "--skip-weather",
+        action="store_true",
+        help="Skip daily Open-Meteo hourly ridge-weather archival.",
+    )
+    run_p.add_argument(
         "--strict-immutable",
         action="store_true",
         help="Raise FileExistsError instead of appending a UTC suffix on slot collision.",
@@ -97,6 +102,7 @@ def main(argv: list[str] | None = None) -> int:
             cache_dir=args.cache_dir,
             slot=args.slot,
             include_tier_b=not args.skip_tier_b,
+            include_weather=not args.skip_weather,
             strict_immutable=args.strict_immutable,
         )
         print(summary.verification_markdown)

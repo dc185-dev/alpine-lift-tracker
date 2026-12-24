@@ -162,6 +162,8 @@ def _format_verification_table(
             lines.append(
                 f"| `Open-Meteo` | SKIPPED (immutable exists) | dates={wx.dates_skipped} | — |"
             )
+    else:
+        lines.append("| `Open-Meteo` | SKIPPED | disabled | — |")
 
     if summary.registered_views:
         lines.extend(
@@ -291,6 +293,7 @@ def run_pipeline(
     cache_dir: Path = Path(".cache"),
     slot: str = "auto",
     include_tier_b: bool = True,
+    include_weather: bool = True,
     strict_immutable: bool = False,
     now_utc: datetime | None = None,
 ) -> PipelineSummary:
@@ -364,15 +367,20 @@ def run_pipeline(
             )
             summary.liftradar_result = lr_res
 
+        if include_weather:
             yesterday = local_date - timedelta(days=1)
-            summary.weather_result = fetch_weather_range(
-                client,
-                registry,
-                data_dir=data_dir,
-                start_date=yesterday,
-                end_date=yesterday,
-                today_alpine=local_date,
-            )
+            try:
+                summary.weather_result = fetch_weather_range(
+                    client,
+                    registry,
+                    data_dir=data_dir,
+                    start_date=yesterday,
+                    end_date=yesterday,
+                    today_alpine=local_date,
+                )
+            except Exception as exc:  # noqa: BLE001 — isolate weather outage from lift/piste runs
+                logger.error("Open-Meteo weather archival failed: %s", exc)
+                summary.weather_result = WeatherSyncResult(errors=[str(exc)])
 
     if all_entity_frames:
         combined_entities = pl.concat(all_entity_frames, how="vertical").unique(

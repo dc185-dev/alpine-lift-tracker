@@ -12,6 +12,7 @@ import yaml
 from alpine_lift_tracker.schema import (
     DESTINATIONS_SCHEMA,
     SECTORS_SCHEMA,
+    VALID_PROVIDERS,
     build_dataframe,
 )
 
@@ -151,3 +152,55 @@ def load_registry(path: str | Path) -> Registry:
         sectors=sectors,
         entity_tags=entity_tags,
     )
+
+
+def validate_registry(
+    registry: Registry,
+    *,
+    require_weather_coords: bool = True,
+) -> list[str]:
+    """Validate registry integrity and standard onboarding fields (incl. Open-Meteo coords)."""
+    errors: list[str] = []
+
+    dest_ids: set[str] = set()
+    for d in registry.destinations:
+        if d.destination_id in dest_ids:
+            errors.append(f"Duplicate destination_id: {d.destination_id}")
+        dest_ids.add(d.destination_id)
+
+        if require_weather_coords:
+            if d.latitude is None or d.longitude is None or d.ridge_elev_m is None:
+                errors.append(
+                    f"Destination '{d.destination_id}' missing required Open-Meteo fields "
+                    f"(latitude, longitude, ridge_elev_m)"
+                )
+            else:
+                if not (43.0 <= d.latitude <= 49.0):
+                    errors.append(
+                        f"Destination '{d.destination_id}' latitude {d.latitude} outside Alps range [43, 49]"
+                    )
+                if not (5.0 <= d.longitude <= 17.0):
+                    errors.append(
+                        f"Destination '{d.destination_id}' longitude {d.longitude} outside Alps range [5, 17]"
+                    )
+                if d.ridge_elev_m <= 0:
+                    errors.append(
+                        f"Destination '{d.destination_id}' ridge_elev_m must be > 0, got {d.ridge_elev_m}"
+                    )
+
+    sector_ids: set[str] = set()
+    for s in registry.sectors:
+        if s.sector_id in sector_ids:
+            errors.append(f"Duplicate sector_id: {s.sector_id}")
+        sector_ids.add(s.sector_id)
+
+        if s.destination_id not in dest_ids:
+            errors.append(
+                f"Sector '{s.sector_id}' references unknown destination_id '{s.destination_id}'"
+            )
+        if s.provider not in VALID_PROVIDERS:
+            errors.append(
+                f"Sector '{s.sector_id}' uses unsupported provider '{s.provider}'"
+            )
+
+    return errors

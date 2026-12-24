@@ -1,6 +1,29 @@
 # Phase 1 & Phase 2 Registry (Section 3A Normalized Two-Level Hierarchy)
 # Scoped intentionally to Intermaps reference resorts (Arlberg, Davos) and
 # verified French Alpine open-piste destinations—not all 68 resorts yet.
+#
+# Standard Resort Onboarding Template (enforced by tests/test_registry.py):
+#   destinations:
+#     - destination_id: <snake_case_id>
+#       name: <Display Name>
+#       country: <ISO-2>
+#       region: <Region>
+#       total_piste_km_claimed: <float>
+#       base_elev_m: <int>
+#       top_elev_m: <int>
+#       ridge_elev_m: <int>      # REQUIRED for Open-Meteo ridge wind/gust pulls
+#       latitude: <float>        # REQUIRED for Open-Meteo (43..49)
+#       longitude: <float>       # REQUIRED for Open-Meteo (5..17)
+#       pass_type: linked | valley_pass
+#       airport_hub: <City>
+#   sectors:
+#     - sector_id: <snake_case_id>
+#       destination_id: <matching destination_id>
+#       sector_name: <Display Name>
+#       provider: intermaps | open_piste | infosnow | myswitzerland | opendatahub | lumiplan | custom
+#       endpoint_slug_or_url: <provider slug or URL>
+#       liftradar_id: <country/id if available>
+#       priority_tier: core | secondary
 
 destinations:
   - destination_id: ski_arlberg
