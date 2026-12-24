@@ -115,6 +115,23 @@ DAILY_RESORT_METRICS_SCHEMA: dict[str, pl.DataType] = {
     "freezing_level_m": pl.Int32,
 }
 
+WEATHER_HOURLY_SCHEMA: dict[str, pl.DataType] = {
+    "local_date": pl.Date,
+    "local_time": pl.Datetime("us"),
+    "destination_id": pl.String,
+    "latitude": pl.Float64,
+    "longitude": pl.Float64,
+    "elevation_m": pl.Int32,
+    "model": pl.String,
+    "temp_c": pl.Float64,
+    "wind_speed_kmh": pl.Float64,
+    "wind_gust_kmh": pl.Float64,
+    "wind_dir_deg": pl.Int32,
+    "freezing_level_m": pl.Int32,
+    "snowfall_cm": pl.Float64,
+    "precipitation_mm": pl.Float64,
+}
+
 
 def build_dataframe(
     rows: Sequence[Mapping[str, Any]],

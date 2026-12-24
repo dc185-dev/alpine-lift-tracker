@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import duckdb
@@ -12,6 +12,7 @@ import polars as pl
 
 from alpine_lift_tracker.adapters.intermaps import IntermapsResult, fetch_intermaps_sector
 from alpine_lift_tracker.adapters.liftradar import LiftRadarSyncResult, sync_liftradar
+from alpine_lift_tracker.adapters.open_meteo import WeatherSyncResult, fetch_weather_range
 from alpine_lift_tracker.adapters.open_piste import OpenPisteSyncResult, sync_open_piste
 from alpine_lift_tracker.http_client import PoliteHttpClient
 from alpine_lift_tracker.registry import load_registry
@@ -43,6 +44,7 @@ class PipelineSummary:
     intermaps_results: list[IntermapsResult] = field(default_factory=list)
     open_piste_result: OpenPisteSyncResult | None = None
     liftradar_result: LiftRadarSyncResult | None = None
+    weather_result: WeatherSyncResult | None = None
     verification_markdown: str = ""
     registered_views: list[str] = field(default_factory=list)
 
@@ -146,6 +148,20 @@ def _format_verification_table(
             )
     else:
         lines.append("| `LiftRadar` | SKIPPED | disabled | — |")
+
+    if summary.weather_result is not None:
+        wx = summary.weather_result
+        if wx.errors and not wx.dates_written and not wx.dates_skipped:
+            lines.append(f"| `Open-Meteo` | ERROR | {'; '.join(wx.errors)} | — |")
+        elif wx.dates_written:
+            paths = ", ".join(f"`{p.as_posix()}`" for p in wx.files_written)
+            lines.append(
+                f"| `Open-Meteo` | OK | dates={wx.dates_written}, rows={wx.rows_written} | {paths} |"
+            )
+        else:
+            lines.append(
+                f"| `Open-Meteo` | SKIPPED (immutable exists) | dates={wx.dates_skipped} | — |"
+            )
 
     if summary.registered_views:
         lines.extend(
@@ -347,6 +363,16 @@ def run_pipeline(
                 strict_immutable=strict_immutable,
             )
             summary.liftradar_result = lr_res
+
+            yesterday = local_date - timedelta(days=1)
+            summary.weather_result = fetch_weather_range(
+                client,
+                registry,
+                data_dir=data_dir,
+                start_date=yesterday,
+                end_date=yesterday,
+                today_alpine=local_date,
+            )
 
     if all_entity_frames:
         combined_entities = pl.concat(all_entity_frames, how="vertical").unique(

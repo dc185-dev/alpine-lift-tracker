@@ -59,6 +59,13 @@ def registry_entities_path(data_dir: Path, local_date: date, slot: str) -> Path:
     return data_dir / "registry" / f"{local_date.isoformat()}_{slot}_entities.parquet"
 
 
+def weather_hourly_path(data_dir: Path, local_date: date) -> Path:
+    """Return canonical immutable hourly weather path per day."""
+    season = compute_season(local_date)
+    month = f"{local_date.month:02d}"
+    return data_dir / "weather" / "hourly" / season / month / f"{local_date.isoformat()}.parquet"
+
+
 def _resolve_non_existing_path(
     target: Path,
     *,

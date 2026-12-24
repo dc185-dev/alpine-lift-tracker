@@ -27,6 +27,9 @@ class Destination:
     top_elev_m: int | None = None
     pass_type: str = "linked"
     airport_hub: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    ridge_elev_m: int | None = None
 
 
 @dataclass(frozen=True)
@@ -111,6 +114,9 @@ def load_registry(path: str | Path) -> Registry:
             top_elev_m=item.get("top_elev_m"),
             pass_type=item.get("pass_type", "linked"),
             airport_hub=item.get("airport_hub"),
+            latitude=item.get("latitude"),
+            longitude=item.get("longitude"),
+            ridge_elev_m=item.get("ridge_elev_m"),
         )
         for item in raw.get("destinations", [])
     )

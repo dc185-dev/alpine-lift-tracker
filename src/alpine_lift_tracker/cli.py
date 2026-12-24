@@ -5,9 +5,14 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from alpine_lift_tracker.adapters.open_meteo import fetch_weather_range
+from alpine_lift_tracker.http_client import PoliteHttpClient
 from alpine_lift_tracker.pipeline import run_pipeline, verify_snapshot_with_duckdb
+from alpine_lift_tracker.registry import load_registry
+from alpine_lift_tracker.storage import TZ_ALPINE
 from alpine_lift_tracker.views import build_local_duckdb
 
 
@@ -59,6 +64,21 @@ def _build_parser() -> argparse.ArgumentParser:
     db_p.add_argument("--config", type=Path, default=Path("config/resorts.yaml"))
     db_p.add_argument("--db-path", type=Path, default=Path("local.duckdb"))
 
+    wx_p = sub.add_parser(
+        "fetch-weather",
+        help="Fetch immutable Open-Meteo hourly ridge-level weather Parquet files.",
+    )
+    wx_p.add_argument("--start", type=date.fromisoformat, default=None)
+    wx_p.add_argument("--end", type=date.fromisoformat, default=None)
+    wx_p.add_argument("--config", type=Path, default=Path("config/resorts.yaml"))
+    wx_p.add_argument("--data-dir", type=Path, default=Path("data"))
+    wx_p.add_argument("--cache-dir", type=Path, default=Path(".cache"))
+    wx_p.add_argument(
+        "--force-suffix",
+        action="store_true",
+        help="Write a suffixed Parquet file even if that date already exists.",
+    )
+
     return parser
 
 
@@ -108,6 +128,29 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"Built {args.db_path} with views: {views}")
         return 0
+
+    if args.command == "fetch-weather":
+        yesterday = datetime.now(TZ_ALPINE).date() - timedelta(days=1)
+        start_d = args.start or yesterday
+        end_d = args.end or start_d
+        registry = load_registry(args.config)
+        with PoliteHttpClient(cache_dir=args.cache_dir) as client:
+            res = fetch_weather_range(
+                client,
+                registry,
+                data_dir=args.data_dir,
+                start_date=start_d,
+                end_date=end_d,
+                allow_collision_suffix=args.force_suffix,
+            )
+        print(
+            f"Open-Meteo weather ({start_d.isoformat()}..{end_d.isoformat()}): "
+            f"written={res.dates_written} ({res.rows_written} rows), "
+            f"skipped={res.dates_skipped}, errors={res.errors}"
+        )
+        for p in res.files_written:
+            print(f"  - {p.as_posix()}")
+        return 1 if res.errors and not res.files_written and not res.dates_skipped else 0
 
     return 2
 

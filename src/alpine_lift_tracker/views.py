@@ -98,6 +98,48 @@ def register_views(con: duckdb.DuckDBPyConnection, data_dir: Path) -> list[str]:
         )
         registered.append("valley_run_open_rate")
 
+    weather_base = data_dir / "weather" / "hourly"
+    if weather_base.exists() and _has_glob_matches(weather_base, "*/*/*.parquet"):
+        weather_glob = (weather_base / "*" / "*" / "*.parquet").as_posix()
+        con.execute(
+            f"""
+            CREATE OR REPLACE VIEW weather_hourly AS
+            SELECT * FROM read_parquet('{weather_glob}', union_by_name=true);
+            """
+        )
+        registered.append("weather_hourly")
+
+        con.execute(
+            """
+            CREATE OR REPLACE VIEW weather_daily_ski_hours AS
+            SELECT
+                local_date,
+                destination_id,
+                MAX(wind_speed_kmh) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS ridge_wind_max_kmh,
+                MAX(wind_gust_kmh) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS ridge_gust_max_kmh,
+                ARG_MAX(wind_dir_deg, wind_gust_kmh) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS wind_dir_at_max_gust_deg,
+                MIN(temp_c) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS temp_top_min_c,
+                MAX(temp_c) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS temp_top_max_c,
+                MAX(freezing_level_m) FILTER (
+                    WHERE EXTRACT(hour FROM local_time) BETWEEN 8 AND 16
+                ) AS freezing_level_max_m,
+                ROUND(SUM(COALESCE(snowfall_cm, 0.0)), 2) AS snowfall_24h_cm
+            FROM weather_hourly
+            GROUP BY local_date, destination_id;
+            """
+        )
+        registered.append("weather_daily_ski_hours")
+
     return registered
 
 

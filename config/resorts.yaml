@@ -10,6 +10,9 @@ destinations:
     total_piste_km_claimed: 300.0
     base_elev_m: 1304
     top_elev_m: 2811
+    ridge_elev_m: 2180
+    latitude: 47.1306
+    longitude: 10.1958
     pass_type: linked
     airport_hub: Innsbruck
 
@@ -20,6 +23,9 @@ destinations:
     total_piste_km_claimed: 300.0
     base_elev_m: 1124
     top_elev_m: 2844
+    ridge_elev_m: 2400
+    latitude: 46.8170
+    longitude: 9.8676
     pass_type: valley_pass
     airport_hub: Zurich
 
@@ -30,6 +36,9 @@ destinations:
     total_piste_km_claimed: 600.0
     base_elev_m: 1300
     top_elev_m: 3230
+    ridge_elev_m: 2700
+    latitude: 45.2979
+    longitude: 6.5823
     pass_type: linked
     airport_hub: Geneva
 
@@ -40,6 +49,9 @@ destinations:
     total_piste_km_claimed: 425.0
     base_elev_m: 1200
     top_elev_m: 3250
+    ridge_elev_m: 2500
+    latitude: 45.5700
+    longitude: 6.8280
     pass_type: linked
     airport_hub: Geneva
 
@@ -50,6 +62,9 @@ destinations:
     total_piste_km_claimed: 300.0
     base_elev_m: 1550
     top_elev_m: 3456
+    ridge_elev_m: 2700
+    latitude: 45.4697
+    longitude: 6.9076
     pass_type: linked
     airport_hub: Geneva
 
@@ -60,6 +75,9 @@ destinations:
     total_piste_km_claimed: 155.0
     base_elev_m: 1035
     top_elev_m: 3842
+    ridge_elev_m: 2500
+    latitude: 45.9231
+    longitude: 6.8700
     pass_type: valley_pass
     airport_hub: Geneva
 
@@ -70,6 +88,9 @@ destinations:
     total_piste_km_claimed: 265.0
     base_elev_m: 700
     top_elev_m: 2500
+    ridge_elev_m: 2100
+    latitude: 46.0060
+    longitude: 6.6900
     pass_type: linked
     airport_hub: Geneva
 
@@ -80,6 +101,9 @@ destinations:
     total_piste_km_claimed: 192.0
     base_elev_m: 1000
     top_elev_m: 2070
+    ridge_elev_m: 1900
+    latitude: 45.7580
+    longitude: 6.5390
     pass_type: linked
     airport_hub: Geneva
 
@@ -90,6 +114,9 @@ destinations:
     total_piste_km_claimed: 310.0
     base_elev_m: 1100
     top_elev_m: 2620
+    ridge_elev_m: 2300
+    latitude: 45.2490
+    longitude: 6.1850
     pass_type: linked
     airport_hub: Lyon
 
@@ -100,6 +127,9 @@ destinations:
     total_piste_km_claimed: 600.0
     base_elev_m: 1000
     top_elev_m: 2466
+    ridge_elev_m: 2000
+    latitude: 46.1910
+    longitude: 6.7740
     pass_type: linked
     airport_hub: Geneva
 
