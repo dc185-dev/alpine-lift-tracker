@@ -52,7 +52,7 @@ class PipelineSummary:
 def _format_verification_table(
     summary: PipelineSummary,
     *,
-    auenfeldjet_row: dict[str, object] | None,
+    connector_rows: list[dict[str, object]],
     sector_counts: list[dict[str, object]],
 ) -> str:
     lines: list[str] = [
@@ -65,25 +65,26 @@ def _format_verification_table(
     if summary.entities_file:
         lines.append(f"- **Entities Parquet:** `{summary.entities_file.as_posix()}`")
 
-    lines.extend(["", "### Key Connector Live Status: Auenfeldjet (Ski Arlberg)", ""])
-    if auenfeldjet_row:
+    lines.extend(["", "### Key Connectors Live Status", ""])
+    if connector_rows:
         lines.extend(
             [
                 "| Entity ID | Name | Raw Status | Normalized Status | Hours | Elevations | Connector |",
                 "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
-                (
-                    f"| `{auenfeldjet_row['entity_id']}` "
-                    f"| {auenfeldjet_row['name']} "
-                    f"| `{auenfeldjet_row['raw_status']}` "
-                    f"| `{auenfeldjet_row['normalized_status']}` "
-                    f"| {auenfeldjet_row.get('hours') or 'n/a'} "
-                    f"| {auenfeldjet_row.get('elevations') or 'n/a'} "
-                    f"| {auenfeldjet_row.get('is_connector')} |"
-                ),
             ]
         )
+        for cr in connector_rows:
+            lines.append(
+                f"| `{cr['entity_id']}` "
+                f"| {cr['name']} "
+                f"| `{cr['raw_status']}` "
+                f"| `{cr['normalized_status']}` "
+                f"| {cr.get('hours') or 'n/a'} "
+                f"| {cr.get('elevations') or 'n/a'} "
+                f"| {cr.get('is_connector')} |"
+            )
     else:
-        lines.append("_Auenfeldjet (`ski_arlberg:L_41491`) not found in this snapshot._")
+        lines.append("_No tagged connectors found in this snapshot._")
 
     lines.extend(
         [
@@ -180,7 +181,7 @@ def verify_snapshot_with_duckdb(
     data_dir: Path,
     snapshot_file: Path | None = None,
     entities_file: Path | None = None,
-) -> tuple[dict[str, object] | None, list[dict[str, object]], list[str]]:
+) -> tuple[list[dict[str, object]], list[dict[str, object]], list[str]]:
     """Query a snapshot Parquet file with DuckDB to verify schema and extract summary stats."""
     con = duckdb.connect(":memory:")
     try:
@@ -194,7 +195,7 @@ def verify_snapshot_with_duckdb(
                 if not p.name.endswith("_open_piste.parquet")
             )
             if not candidates:
-                return None, [], views
+                return [], [], views
             snapshot_file = candidates[-1]
 
         snap_posix = snapshot_file.resolve().as_posix()
@@ -223,14 +224,14 @@ def verify_snapshot_with_duckdb(
             for r in counts_rows
         ]
 
-        auen_row: dict[str, object] | None = None
+        connector_rows: list[dict[str, object]] = []
         if entities_file is None or not entities_file.exists():
             reg_candidates = sorted((data_dir / "registry").glob("*_entities.parquet"))
             entities_file = reg_candidates[-1] if reg_candidates else None
 
         if entities_file is not None and entities_file.exists():
             ent_posix = entities_file.resolve().as_posix()
-            res = con.execute(
+            results = con.execute(
                 f"""
                 SELECT
                     s.entity_id,
@@ -245,22 +246,24 @@ def verify_snapshot_with_duckdb(
                 FROM read_parquet('{snap_posix}') s
                 LEFT JOIN read_parquet('{ent_posix}') e
                   ON s.entity_id = e.entity_id
-                WHERE s.entity_id = 'ski_arlberg:L_41491'
-                LIMIT 1;
+                WHERE e.is_connector = TRUE OR s.entity_id = 'ski_arlberg:L_41491'
+                ORDER BY s.entity_id;
                 """
-            ).fetchone()
-            if res is not None:
+            ).fetchall()
+            for res in results:
                 hours = f"{res[4]}–{res[5]}" if res[4] and res[5] else None
                 elev = f"{res[6]}m–{res[7]}m" if res[6] is not None and res[7] is not None else None
-                auen_row = {
-                    "entity_id": res[0],
-                    "name": res[1] or "Auenfeldjet",
-                    "raw_status": res[2],
-                    "normalized_status": res[3],
-                    "hours": hours,
-                    "elevations": elev,
-                    "is_connector": res[8],
-                }
+                connector_rows.append(
+                    {
+                        "entity_id": res[0],
+                        "name": res[1] or res[0],
+                        "raw_status": res[2],
+                        "normalized_status": res[3],
+                        "hours": hours,
+                        "elevations": elev,
+                        "is_connector": res[8],
+                    }
+                )
         else:
             res = con.execute(
                 f"""
@@ -271,17 +274,19 @@ def verify_snapshot_with_duckdb(
                 """
             ).fetchone()
             if res is not None:
-                auen_row = {
-                    "entity_id": res[0],
-                    "name": "Auenfeldjet",
-                    "raw_status": res[1],
-                    "normalized_status": res[2],
-                    "hours": None,
-                    "elevations": None,
-                    "is_connector": None,
-                }
+                connector_rows.append(
+                    {
+                        "entity_id": res[0],
+                        "name": "Auenfeldjet",
+                        "raw_status": res[1],
+                        "normalized_status": res[2],
+                        "hours": None,
+                        "elevations": None,
+                        "is_connector": None,
+                    }
+                )
 
-        return auen_row, sector_counts, views
+        return connector_rows, sector_counts, views
     finally:
         con.close()
 
@@ -396,7 +401,7 @@ def run_pipeline(
     else:
         build_dataframe([], ENTITIES_SCHEMA)
 
-    auen_row, sector_counts, views = verify_snapshot_with_duckdb(
+    connector_rows, sector_counts, views = verify_snapshot_with_duckdb(
         data_dir,
         snapshot_file=summary.intermaps_snapshot_file,
         entities_file=summary.entities_file,
@@ -404,7 +409,7 @@ def run_pipeline(
     summary.registered_views = views
     summary.verification_markdown = _format_verification_table(
         summary,
-        auenfeldjet_row=auen_row,
+        connector_rows=connector_rows,
         sector_counts=sector_counts,
     )
     return summary

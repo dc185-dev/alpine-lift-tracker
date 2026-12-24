@@ -1,6 +1,7 @@
 # Phase 1 & Phase 2 Registry (Section 3A Normalized Two-Level Hierarchy)
-# Scoped intentionally to Intermaps reference resorts (Arlberg, Davos) and
-# verified French Alpine open-piste destinations—not all 68 resorts yet.
+# Expanded to 37 destinations / 50 live-verified sectors across Intermaps (Tier C)
+# and open-piste + LiftRadar (Tier B), all with Open-Meteo ridge coordinates.
+# Phase 3 providers (Infosnow / MySwitzerland / Open Data Hub) are intentionally held.
 #
 # Standard Resort Onboarding Template (enforced by tests/test_registry.py):
 #   destinations:
@@ -26,6 +27,7 @@
 #       priority_tier: core | secondary
 
 destinations:
+  # --- Austria (Intermaps) ---
   - destination_id: ski_arlberg
     name: Ski Arlberg
     country: AT
@@ -39,6 +41,215 @@ destinations:
     pass_type: linked
     airport_hub: Innsbruck
 
+  - destination_id: ischgl_samnaun
+    name: Ischgl - Samnaun (Silvretta Arena)
+    country: AT
+    region: Tyrol / Graubünden
+    total_piste_km_claimed: 239.0
+    base_elev_m: 1377
+    top_elev_m: 2872
+    ridge_elev_m: 2500
+    latitude: 46.9500
+    longitude: 10.3094
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: soelden
+    name: Sölden
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 144.0
+    base_elev_m: 1350
+    top_elev_m: 3340
+    ridge_elev_m: 2700
+    latitude: 46.9500
+    longitude: 10.9800
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: stubaier_gletscher
+    name: Stubai Glacier
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 65.0
+    base_elev_m: 1697
+    top_elev_m: 3210
+    ridge_elev_m: 2900
+    latitude: 46.9777
+    longitude: 11.1087
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: skiwelt
+    name: SkiWelt Wilder Kaiser - Brixental
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 275.0
+    base_elev_m: 620
+    top_elev_m: 1957
+    ridge_elev_m: 1700
+    latitude: 47.5022
+    longitude: 12.1930
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: saalbach
+    name: Skicircus Saalbach Hinterglemm Leogang Fieberbrunn
+    country: AT
+    region: Salzburg / Tyrol
+    total_piste_km_claimed: 270.0
+    base_elev_m: 830
+    top_elev_m: 2096
+    ridge_elev_m: 1900
+    latitude: 47.3915
+    longitude: 12.6364
+    pass_type: linked
+    airport_hub: Salzburg
+
+  - destination_id: kitzbuehel
+    name: Kitzbühel - Kirchberg (KitzSki)
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 188.0
+    base_elev_m: 800
+    top_elev_m: 2000
+    ridge_elev_m: 1800
+    latitude: 47.4432
+    longitude: 12.3894
+    pass_type: linked
+    airport_hub: Salzburg
+
+  - destination_id: zillertal_arena
+    name: Zillertal Arena
+    country: AT
+    region: Tyrol / Salzburg
+    total_piste_km_claimed: 150.0
+    base_elev_m: 580
+    top_elev_m: 2500
+    ridge_elev_m: 2200
+    latitude: 47.2297
+    longitude: 12.0489
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: mayrhofen
+    name: Mayrhofen - Hippach
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 142.0
+    base_elev_m: 630
+    top_elev_m: 2500
+    ridge_elev_m: 2100
+    latitude: 47.1635
+    longitude: 11.8603
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: silvretta_montafon
+    name: Silvretta Montafon
+    country: AT
+    region: Vorarlberg
+    total_piste_km_claimed: 140.0
+    base_elev_m: 700
+    top_elev_m: 2430
+    ridge_elev_m: 2100
+    latitude: 47.0802
+    longitude: 9.9197
+    pass_type: linked
+    airport_hub: Zurich
+
+  - destination_id: hochzillertal
+    name: Hochzillertal - Hochfügen
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 95.0
+    base_elev_m: 558
+    top_elev_m: 2378
+    ridge_elev_m: 2100
+    latitude: 47.2572
+    longitude: 11.8072
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: obergurgl
+    name: Obergurgl - Hochgurgl
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 112.0
+    base_elev_m: 1793
+    top_elev_m: 3082
+    ridge_elev_m: 2600
+    latitude: 46.8797
+    longitude: 11.0862
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: damuels_mellau
+    name: Damüls - Mellau
+    country: AT
+    region: Vorarlberg
+    total_piste_km_claimed: 109.0
+    base_elev_m: 710
+    top_elev_m: 2050
+    ridge_elev_m: 1850
+    latitude: 47.2804
+    longitude: 9.8910
+    pass_type: linked
+    airport_hub: Zurich
+
+  - destination_id: obertauern
+    name: Obertauern
+    country: AT
+    region: Salzburg
+    total_piste_km_claimed: 100.0
+    base_elev_m: 1630
+    top_elev_m: 2313
+    ridge_elev_m: 2100
+    latitude: 47.2494
+    longitude: 13.5570
+    pass_type: linked
+    airport_hub: Salzburg
+
+  - destination_id: kitzsteinhorn
+    name: Kitzsteinhorn (Zell am See - Kaprun)
+    country: AT
+    region: Salzburg
+    total_piste_km_claimed: 61.0
+    base_elev_m: 911
+    top_elev_m: 3029
+    ridge_elev_m: 2700
+    latitude: 47.1900
+    longitude: 12.6900
+    pass_type: linked
+    airport_hub: Salzburg
+
+  - destination_id: hintertux
+    name: Hintertux Glacier (Tux-Finkenberg)
+    country: AT
+    region: Tyrol
+    total_piste_km_claimed: 60.0
+    base_elev_m: 1500
+    top_elev_m: 3250
+    ridge_elev_m: 2900
+    latitude: 47.0570
+    longitude: 11.6580
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: nassfeld
+    name: Nassfeld (Carinthia)
+    country: AT
+    region: Carinthia
+    total_piste_km_claimed: 110.0
+    base_elev_m: 610
+    top_elev_m: 2002
+    ridge_elev_m: 1800
+    latitude: 46.5639
+    longitude: 13.2745
+    pass_type: linked
+    airport_hub: Klagenfurt
+
+  # --- Switzerland (Intermaps) ---
   - destination_id: davos_klosters
     name: Davos Klosters
     country: CH
@@ -52,6 +263,86 @@ destinations:
     pass_type: valley_pass
     airport_hub: Zurich
 
+  - destination_id: arosa_lenzerheide
+    name: Arosa Lenzerheide
+    country: CH
+    region: Graubünden
+    total_piste_km_claimed: 225.0
+    base_elev_m: 1229
+    top_elev_m: 2865
+    ridge_elev_m: 2500
+    latitude: 46.7540
+    longitude: 9.6190
+    pass_type: linked
+    airport_hub: Zurich
+
+  - destination_id: gstaad
+    name: Gstaad
+    country: CH
+    region: Bern
+    total_piste_km_claimed: 200.0
+    base_elev_m: 1000
+    top_elev_m: 3000
+    ridge_elev_m: 2100
+    latitude: 46.4754
+    longitude: 7.2838
+    pass_type: valley_pass
+    airport_hub: Geneva
+
+  - destination_id: saas_fee
+    name: Saas-Fee
+    country: CH
+    region: Valais
+    total_piste_km_claimed: 101.0
+    base_elev_m: 1800
+    top_elev_m: 3573
+    ridge_elev_m: 3000
+    latitude: 46.1092
+    longitude: 7.9291
+    pass_type: linked
+    airport_hub: Zurich
+
+  - destination_id: andermatt_sedrun_disentis
+    name: Andermatt + Sedrun + Disentis
+    country: CH
+    region: Uri / Graubünden
+    total_piste_km_claimed: 180.0
+    base_elev_m: 1227
+    top_elev_m: 2961
+    ridge_elev_m: 2500
+    latitude: 46.6356
+    longitude: 8.5939
+    pass_type: linked
+    airport_hub: Zurich
+
+  # --- Italy / South Tyrol (Intermaps) ---
+  - destination_id: kronplatz
+    name: Kronplatz (Plan de Corones)
+    country: IT
+    region: South Tyrol
+    total_piste_km_claimed: 121.0
+    base_elev_m: 973
+    top_elev_m: 2275
+    ridge_elev_m: 2200
+    latitude: 46.7388
+    longitude: 11.9583
+    pass_type: linked
+    airport_hub: Innsbruck
+
+  - destination_id: drei_zinnen
+    name: 3 Zinnen Dolomites
+    country: IT
+    region: South Tyrol
+    total_piste_km_claimed: 115.0
+    base_elev_m: 1130
+    top_elev_m: 2200
+    ridge_elev_m: 2000
+    latitude: 46.6720
+    longitude: 12.3871
+    pass_type: linked
+    airport_hub: Venice
+
+  # --- France (open-piste / Lumiplan) ---
   - destination_id: les_3_vallees
     name: Les 3 Vallées
     country: FR
@@ -156,8 +447,99 @@ destinations:
     pass_type: linked
     airport_hub: Geneva
 
+  - destination_id: alpe_dhuez
+    name: Alpe d'Huez Grand Domaine
+    country: FR
+    region: Isère
+    total_piste_km_claimed: 250.0
+    base_elev_m: 1125
+    top_elev_m: 3330
+    ridge_elev_m: 2700
+    latitude: 45.0924
+    longitude: 6.0699
+    pass_type: linked
+    airport_hub: Lyon
+
+  - destination_id: les_2_alpes
+    name: Les 2 Alpes
+    country: FR
+    region: Isère
+    total_piste_km_claimed: 220.0
+    base_elev_m: 1300
+    top_elev_m: 3568
+    ridge_elev_m: 2800
+    latitude: 45.0100
+    longitude: 6.1238
+    pass_type: linked
+    airport_hub: Lyon
+
+  - destination_id: evasion_mont_blanc
+    name: Évasion Mont-Blanc
+    country: FR
+    region: Haute-Savoie
+    total_piste_km_claimed: 400.0
+    base_elev_m: 1050
+    top_elev_m: 2353
+    ridge_elev_m: 2000
+    latitude: 45.8567
+    longitude: 6.6179
+    pass_type: valley_pass
+    airport_hub: Geneva
+
+  - destination_id: la_foret_blanche
+    name: La Forêt Blanche (Risoul - Vars)
+    country: FR
+    region: Hautes-Alpes
+    total_piste_km_claimed: 185.0
+    base_elev_m: 1650
+    top_elev_m: 2750
+    ridge_elev_m: 2400
+    latitude: 44.6080
+    longitude: 6.6630
+    pass_type: linked
+    airport_hub: Turin
+
+  - destination_id: galibier_thabor
+    name: Galibier - Thabor (Valloire - Valmeinier)
+    country: FR
+    region: Savoie
+    total_piste_km_claimed: 160.0
+    base_elev_m: 1430
+    top_elev_m: 2600
+    ridge_elev_m: 2300
+    latitude: 45.1700
+    longitude: 6.4610
+    pass_type: linked
+    airport_hub: Lyon
+
+  - destination_id: grand_domaine
+    name: Grand Domaine (Valmorel - Saint-François-Longchamp)
+    country: FR
+    region: Savoie
+    total_piste_km_claimed: 165.0
+    base_elev_m: 1250
+    top_elev_m: 2550
+    ridge_elev_m: 2200
+    latitude: 45.4173
+    longitude: 6.3621
+    pass_type: linked
+    airport_hub: Lyon
+
+  - destination_id: isola_2000
+    name: Isola 2000
+    country: FR
+    region: Alpes-Maritimes
+    total_piste_km_claimed: 120.0
+    base_elev_m: 1800
+    top_elev_m: 2610
+    ridge_elev_m: 2300
+    latitude: 44.1869
+    longitude: 7.1454
+    pass_type: linked
+    airport_hub: Nice
+
 sectors:
-  # --- Tier C: Intermaps Reference Resorts (Phase 2) ---
+  # --- Tier C: Intermaps (24 Live-Verified Sectors) ---
   - sector_id: ski_arlberg
     destination_id: ski_arlberg
     sector_name: Ski Arlberg
@@ -165,6 +547,134 @@ sectors:
     endpoint_slug_or_url: skiarlberg
     skiresort_com_slug: ski-arlberg
     liftradar_id: at/ski-arlberg
+    priority_tier: core
+
+  - sector_id: ischgl_samnaun
+    destination_id: ischgl_samnaun
+    sector_name: Ischgl - Samnaun (Silvretta Arena)
+    provider: intermaps
+    endpoint_slug_or_url: silvretta_arena
+    liftradar_id: at/ischgl-silvretta-arena
+    priority_tier: core
+
+  - sector_id: soelden
+    destination_id: soelden
+    sector_name: Sölden
+    provider: intermaps
+    endpoint_slug_or_url: soelden
+    liftradar_id: at/soelden
+    priority_tier: core
+
+  - sector_id: stubaier_gletscher
+    destination_id: stubaier_gletscher
+    sector_name: Stubai Glacier
+    provider: intermaps
+    endpoint_slug_or_url: stubaier_gletscher
+    liftradar_id: at/stubaier-gletscher
+    priority_tier: core
+
+  - sector_id: skiwelt
+    destination_id: skiwelt
+    sector_name: SkiWelt Wilder Kaiser - Brixental
+    provider: intermaps
+    endpoint_slug_or_url: skiwelt
+    liftradar_id: at/skiwelt
+    priority_tier: core
+
+  - sector_id: saalbach
+    destination_id: saalbach
+    sector_name: Skicircus Saalbach Hinterglemm Leogang Fieberbrunn
+    provider: intermaps
+    endpoint_slug_or_url: saalbach_hinterglemm_leogang_fieberbrunn
+    liftradar_id: at/skicircus-saalbach
+    priority_tier: core
+
+  - sector_id: kitzbuehel
+    destination_id: kitzbuehel
+    sector_name: KitzSki Kitzbühel
+    provider: intermaps
+    endpoint_slug_or_url: kitzski
+    liftradar_id: at/kitzbuehel
+    priority_tier: core
+
+  - sector_id: zillertal_arena
+    destination_id: zillertal_arena
+    sector_name: Zillertal Arena
+    provider: intermaps
+    endpoint_slug_or_url: zillertalarena
+    liftradar_id: at/zillertal-arena
+    priority_tier: core
+
+  - sector_id: mayrhofen
+    destination_id: mayrhofen
+    sector_name: Mayrhofen - Hippach
+    provider: intermaps
+    endpoint_slug_or_url: mayrhofen
+    liftradar_id: at/mayrhofen
+    priority_tier: core
+
+  - sector_id: silvretta_montafon
+    destination_id: silvretta_montafon
+    sector_name: Silvretta Montafon
+    provider: intermaps
+    endpoint_slug_or_url: silvretta_montafon
+    liftradar_id: at/silvretta-montafon
+    priority_tier: core
+
+  - sector_id: hochzillertal
+    destination_id: hochzillertal
+    sector_name: Hochzillertal - Hochfügen
+    provider: intermaps
+    endpoint_slug_or_url: hochzillertal
+    liftradar_id: at/hochzillertal-hochfuegen
+    priority_tier: core
+
+  - sector_id: obergurgl
+    destination_id: obergurgl
+    sector_name: Obergurgl - Hochgurgl
+    provider: intermaps
+    endpoint_slug_or_url: obergurgl_hochgurgl
+    liftradar_id: at/obergurgl-hochgurgl
+    priority_tier: core
+
+  - sector_id: damuels_mellau
+    destination_id: damuels_mellau
+    sector_name: Damüls - Mellau - Faschina
+    provider: intermaps
+    endpoint_slug_or_url: damuels_mellau_faschina
+    liftradar_id: at/damuels-mellau-faschina
+    priority_tier: core
+
+  - sector_id: obertauern
+    destination_id: obertauern
+    sector_name: Obertauern
+    provider: intermaps
+    endpoint_slug_or_url: obertauern
+    liftradar_id: at/obertauern
+    priority_tier: core
+
+  - sector_id: kitzsteinhorn
+    destination_id: kitzsteinhorn
+    sector_name: Kitzsteinhorn
+    provider: intermaps
+    endpoint_slug_or_url: kitzsteinhorn
+    liftradar_id: at/kitzsteinhorn
+    priority_tier: core
+
+  - sector_id: hintertux
+    destination_id: hintertux
+    sector_name: Hintertux Glacier (Tux-Finkenberg)
+    provider: intermaps
+    endpoint_slug_or_url: tux_finkenberg
+    liftradar_id: at/hintertux
+    priority_tier: core
+
+  - sector_id: nassfeld
+    destination_id: nassfeld
+    sector_name: Nassfeld
+    provider: intermaps
+    endpoint_slug_or_url: nassfeld
+    liftradar_id: at/nassfeld
     priority_tier: core
 
   - sector_id: davos_klosters
@@ -176,7 +686,55 @@ sectors:
     liftradar_id: ch/parsenn
     priority_tier: core
 
-  # --- Tier B: open-piste French Alpine Core Sectors (Phase 1) ---
+  - sector_id: arosa_lenzerheide
+    destination_id: arosa_lenzerheide
+    sector_name: Arosa Lenzerheide
+    provider: intermaps
+    endpoint_slug_or_url: arosa_lenzerheide
+    liftradar_id: ch/lenzerheide
+    priority_tier: core
+
+  - sector_id: gstaad
+    destination_id: gstaad
+    sector_name: Gstaad
+    provider: intermaps
+    endpoint_slug_or_url: gstaad
+    liftradar_id: ch/gstaad
+    priority_tier: core
+
+  - sector_id: saas_fee
+    destination_id: saas_fee
+    sector_name: Saas-Fee
+    provider: intermaps
+    endpoint_slug_or_url: saas_fee
+    liftradar_id: ch/saas-fee
+    priority_tier: core
+
+  - sector_id: andermatt_sedrun_disentis
+    destination_id: andermatt_sedrun_disentis
+    sector_name: Andermatt Sedrun Disentis
+    provider: intermaps
+    endpoint_slug_or_url: andermatt_sedrun_disentis
+    liftradar_id: ch/andermatt-sedrun-disentis
+    priority_tier: core
+
+  - sector_id: kronplatz
+    destination_id: kronplatz
+    sector_name: Kronplatz (Plan de Corones)
+    provider: intermaps
+    endpoint_slug_or_url: kronplatz
+    liftradar_id: it/kronplatz
+    priority_tier: core
+
+  - sector_id: drei_zinnen
+    destination_id: drei_zinnen
+    sector_name: 3 Zinnen Dolomites
+    provider: intermaps
+    endpoint_slug_or_url: drei_zinnen
+    liftradar_id: it/3-zinnen-dolomiten
+    priority_tier: core
+
+  # --- Tier B: open-piste French Alpine Sectors (26 Verified Sectors) ---
   - sector_id: val_thorens
     destination_id: les_3_vallees
     sector_name: Val Thorens
@@ -190,6 +748,7 @@ sectors:
     sector_name: Les Menuires
     provider: open_piste
     endpoint_slug_or_url: les-menuires
+    liftradar_id: fr/les-menuires
     priority_tier: core
 
   - sector_id: courchevel
@@ -197,6 +756,7 @@ sectors:
     sector_name: Courchevel
     provider: open_piste
     endpoint_slug_or_url: courchevel
+    liftradar_id: fr/courchevel
     priority_tier: core
 
   - sector_id: meribel_alpina
@@ -204,6 +764,7 @@ sectors:
     sector_name: Méribel-Alpina
     provider: open_piste
     endpoint_slug_or_url: meribel-alpina
+    liftradar_id: fr/meribel
     priority_tier: core
 
   - sector_id: meribel_mottaret
@@ -218,6 +779,7 @@ sectors:
     sector_name: La Plagne
     provider: open_piste
     endpoint_slug_or_url: la-plagne
+    liftradar_id: fr/la-plagne
     priority_tier: core
 
   - sector_id: les_arcs
@@ -225,6 +787,7 @@ sectors:
     sector_name: Les Arcs
     provider: open_piste
     endpoint_slug_or_url: les-arcs
+    liftradar_id: fr/les-arcs
     priority_tier: core
 
   - sector_id: tignes
@@ -240,6 +803,7 @@ sectors:
     sector_name: Val d'Isère
     provider: open_piste
     endpoint_slug_or_url: val-d-isere
+    liftradar_id: fr/val-d-isere
     priority_tier: core
 
   - sector_id: chamonix
@@ -255,6 +819,7 @@ sectors:
     sector_name: Grand Massif
     provider: open_piste
     endpoint_slug_or_url: grand-massif
+    liftradar_id: fr/flaine
     priority_tier: core
 
   - sector_id: espace_diamant
@@ -262,6 +827,7 @@ sectors:
     sector_name: Espace Diamant
     provider: open_piste
     endpoint_slug_or_url: espace-diamant
+    liftradar_id: fr/les-saisies
     priority_tier: core
 
   - sector_id: sybelles
@@ -276,9 +842,118 @@ sectors:
     sector_name: Les Portes du Soleil
     provider: open_piste
     endpoint_slug_or_url: pds
+    liftradar_id: fr/avoriaz
     priority_tier: core
+
+  - sector_id: alpe_dhuez
+    destination_id: alpe_dhuez
+    sector_name: Alpe d'Huez
+    provider: open_piste
+    endpoint_slug_or_url: alpe-d-huez
+    liftradar_id: fr/alpe-d-huez
+    priority_tier: core
+
+  - sector_id: les_2_alpes
+    destination_id: les_2_alpes
+    sector_name: Les Deux Alpes
+    provider: open_piste
+    endpoint_slug_or_url: deux-alpes
+    liftradar_id: fr/les-2-alpes
+    priority_tier: core
+
+  - sector_id: megeve
+    destination_id: evasion_mont_blanc
+    sector_name: Megève
+    provider: open_piste
+    endpoint_slug_or_url: megeve
+    liftradar_id: fr/megeve
+    priority_tier: core
+
+  - sector_id: saint_gervais
+    destination_id: evasion_mont_blanc
+    sector_name: Saint-Gervais
+    provider: open_piste
+    endpoint_slug_or_url: saint-gervais
+    liftradar_id: fr/saint-gervais
+    priority_tier: core
+
+  - sector_id: les_contamines
+    destination_id: evasion_mont_blanc
+    sector_name: Les Contamines
+    provider: open_piste
+    endpoint_slug_or_url: les-contamines-montjoie
+    liftradar_id: fr/les-contamines
+    priority_tier: core
+
+  - sector_id: portes_du_mont_blanc
+    destination_id: evasion_mont_blanc
+    sector_name: Portes du Mont Blanc
+    provider: open_piste
+    endpoint_slug_or_url: portes-du-mont-blanc
+    liftradar_id: fr/portes-du-mont-blanc
+    priority_tier: secondary
+
+  - sector_id: risoul
+    destination_id: la_foret_blanche
+    sector_name: Risoul
+    provider: open_piste
+    endpoint_slug_or_url: risoul
+    liftradar_id: fr/risoul
+    priority_tier: core
+
+  - sector_id: vars
+    destination_id: la_foret_blanche
+    sector_name: Vars
+    provider: open_piste
+    endpoint_slug_or_url: vars
+    liftradar_id: fr/vars
+    priority_tier: core
+
+  - sector_id: valloire
+    destination_id: galibier_thabor
+    sector_name: Valloire
+    provider: open_piste
+    endpoint_slug_or_url: valloire
+    liftradar_id: fr/valloire
+    priority_tier: core
+
+  - sector_id: valmeinier
+    destination_id: galibier_thabor
+    sector_name: Valmeinier
+    provider: open_piste
+    endpoint_slug_or_url: valmeinier
+    liftradar_id: fr/valmeinier
+    priority_tier: core
+
+  - sector_id: saint_francois_longchamp
+    destination_id: grand_domaine
+    sector_name: Saint-François Longchamp
+    provider: open_piste
+    endpoint_slug_or_url: saint-francois-longchamp
+    liftradar_id: fr/saint-francois-longchamp
+    priority_tier: core
+
+  - sector_id: isola_2000
+    destination_id: isola_2000
+    sector_name: Isola 2000
+    provider: open_piste
+    endpoint_slug_or_url: isola-2000
+    liftradar_id: fr/isola-2000
+    priority_tier: secondary
 
 entity_tags:
   "ski_arlberg:L_41491":
     name: Auenfeldjet
+    is_connector: true
+  "ski_arlberg:L_41502":
+    name: Flexenbahn
+    is_connector: true
+  "ski_arlberg:L_41109":
+    name: Vallugabahn I
+    is_highpoint: true
+  "ski_arlberg:L_41193":
+    name: Vallugabahn II
+    is_highpoint: true
+  "arosa_lenzerheide:L_G12629":
+    name: Urdenbahn
     is_connector: true
